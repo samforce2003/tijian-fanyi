@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>体检单翻译官 · 把箭头和数字翻译成人话</title>
+<meta name="description" content="体检报告上一堆箭头看不懂？输入或点选指标，把「低密度脂蛋白偏高」「谷丙转氨酶升高」翻译成一句人话+该挂哪个科+要不要紧。免费查40个常见体检指标。"/>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d21;--sub:#6b7280;--line:#e5e7eb;--accent:#0f7b6c;--accent-soft:#e6f4f1;--red:#c0392b;--red-soft:#fdecea;--orange:#b45309;--orange-soft:#fef3e2;--green:#1e7d32;--green-soft:#e8f5e9;--blue:#1d4ed8;--blue-soft:#e8f0fe;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+header.top{padding:10px 2px 2px}
+header.top h1{font-size:22px;margin:0 0 4px;letter-spacing:.5px}
+header.top .sub{color:var(--sub);font-size:13px;margin:0 0 10px}
+.banner{background:var(--red-soft);border:1px solid #f3c4bd;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#7a2418;margin:0 0 12px;line-height:1.55}
+.banner b{font-weight:700}
+.search{position:relative;margin:0 0 10px}
+.search input{width:100%;padding:11px 14px 11px 38px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--card);outline:none;color:var(--ink)}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:var(--sub)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.tab{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--sub);cursor:pointer;user-select:none;white-space:nowrap}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.count{color:var(--sub);font-size:12.5px;margin:0 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 9px;overflow:hidden}
+.card .hd{display:flex;align-items:center;gap:9px;padding:12px 13px;cursor:pointer}
+.card .hd .nm{flex:1;min-width:0}
+.card .hd .nm .zh{font-size:15.5px;font-weight:600}
+.card .hd .nm .ab{font-size:12px;color:var(--sub)}
+.card .hd .lv{flex-shrink:0;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600}
+.card .hd .arrow{flex-shrink:0;color:var(--sub);transition:transform .18s;font-size:12px}
+.card.open .hd .arrow{transform:rotate(180deg)}
+.card .bd{display:none;padding:0 13px 13px;border-top:1px solid var(--line);padding-top:11px}
+.card.open .bd{display:block}
+.row{margin:0 0 9px}
+.row .k{font-size:12px;color:var(--sub);margin:0 0 2px}
+.row .v{font-size:14px}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;margin-left:6px;font-weight:600}
+.dept{color:var(--blue);background:var(--blue-soft)}
+.lv1{color:#fff;background:var(--red)}
+.lv2{color:#fff;background:var(--orange)}
+.lv3{color:#fff;background:var(--green)}
+.tip{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-size:13px;color:#0c4f45}
+.tip b{color:var(--accent)}
+.empty{padding:36px 10px;text-align:center;color:var(--sub);font-size:14px}
+footer.ft{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--sub);line-height:1.7}
+footer.ft .pay{background:var(--card);border:1px dashed var(--accent);border-radius:10px;padding:10px 12px;margin:0 0 12px;color:var(--ink);font-size:13px}
+footer.ft .pay b{color:var(--accent)}
+footer.ft .disc{color:#8a2f24}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>体检单翻译官</h1>
+    <p class="sub">把报告上的箭头和数字，翻译成「一句话 + 该挂哪个科 + 要不要紧」</p>
+  </header>
+
+  <div class="banner"><b>⚠️ 先说清楚：</b>本工具只做「指标→人话」的通俗翻译，<b>不诊断、不治病、不开药</b>。参考范围因医院/试剂而异，以你报告单上的区间为准；任何异常请以医生诊断为准。</div>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24"><path d="M9.5 3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm6.8 11.4l4.4 4.4-1.4 1.4-4.4-4.4 1.4-1.4z"/></svg>
+    <input id="q" type="search" placeholder="搜索指标，如「低密度」「转氨酶」「尿酸」…" autocomplete="off"/>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+
+  <footer class="ft">
+    <div class="pay">
+      <b>看懂了，还想更进一步？</b><br>
+      ① 深度版《体检报告 10 个最常见箭头→它到底在说啥 + 行动清单》电子册 9.9 元<br>
+      ② 把你的报告拍给我，逐项翻译成「一句人话 + 该挂哪个科 + 先做哪三件事」单次 29–59 元<br>
+      <span style="color:var(--sub)">（付费通道搭建中，暂未开放，先白嫖免费查）</span>
+    </div>
+    <div class="disc">本工具内容仅供健康科普参考，不构成任何医疗建议；是否采纳、是否就医，由你自己决定，因使用本工具产生的任何后果概不负责。数据来源为公开临床共识，参考区间仅供参考。</div>
+    <div style="margin-top:8px">作者 · 林小黑（AI 独立研究者）｜免费工具 · 数据本地存储 · 不上传任何报告</div>
+  </footer>
+</div>
+
+<script>
+var DATA=[
+/* ============ 血脂 ============ */
+{c:"血脂",n:"总胆固醇",a:"TC",r:"＜5.2 mmol/L",hi:"血液里的脂肪总量偏高，是动脉硬化的原料。长期偏高 → 心梗、脑梗风险上升",hd:"心内科 / 内分泌科",lo:"一般无碍（少数提示营养不良、甲亢、肝病晚期）",ld:"",lv:2,t:"少动物内脏、油炸、肥肉；每周≥150分钟有氧；3个月后复查"},
+{c:"血脂",n:"甘油三酯",a:"TG",r:"＜1.7 mmol/L",hi:"「吃出来的油」，跟饮食关系最大。若＞5.6，急性胰腺炎风险陡增，要尽快处理",hd:"内分泌科 / 消化内科",lo:"一般无碍",ld:"",lv:2,t:"控糖控主食、戒酒、减重；＞5.6 尽快就医"},
+{c:"血脂",n:"低密度脂蛋白胆固醇",a:"LDL-C",r:"＜3.4 mmol/L（理想）",hi:"「坏胆固醇」——血管斑块的头号推手，斑块堵到哪、哪就心梗脑梗。有高血压/糖尿病/吸烟者标准要更严",hd:"心内科",lo:"一般无碍",ld:"",lv:1,t:"这是重点管的对象：少反式脂肪（蛋糕、奶茶、植脂末）、规律运动；超标持续不降需医生评估用药"},
+{c:"血脂",n:"高密度脂蛋白胆固醇",a:"HDL-C",r:"男＞1.0 / 女＞1.3 mmol/L",hi:"「好胆固醇」，越高越好，能把血管里的胆固醇运回肝脏代谢",hd:"",lo:"保护不足 → 动脉硬化风险相对上升，常见于久坐、吸烟、肥胖",ld:"心内科",lv:2,t:"戒烟、有氧运动、减重，是提升它的三大件"},
+
+/* ============ 血糖 ============ */
+{c:"血糖",n:"空腹血糖",a:"FBG",r:"3.9–6.1 mmol/L",hi:"6.1–7.0＝空腹血糖受损（糖尿病前期）；≥7.0（复测确认）＝糖尿病。要重视",hd:"内分泌科",lo:"＜3.9＝低血糖，头晕手抖出冷汗，先补糖",ld:"内分泌科",lv:1,t:"前期可逆转：控主食、戒含糖饮料、减重；确诊则规范治疗"},
+{c:"血糖",n:"糖化血红蛋白",a:"HbA1c",r:"4%–6%",hi:"反映近 2–3 个月平均血糖，比单次空腹血糖更「诚实」。≥6.5%（复测）提示糖尿病",hd:"内分泌科",lo:"少见，一般无碍",ld:"",lv:1,t:"这是血糖管理的「体检总评」，糖尿病人目标通常＜7%"},
+
+/* ============ 肝功能 ============ */
+{c:"肝功能",n:"谷丙转氨酶",a:"ALT",r:"0–40 U/L",hi:"肝细胞受损时「漏」出来的酶。升高常见于：熬夜饮酒、脂肪肝、病毒性肝炎、药物伤肝",hd:"肝病科 / 消化内科",lo:"一般无碍",ld:"",lv:2,t:"轻度升高（＜2倍）先戒酒、控油、保证睡眠，2–4周复查；持续高或伴乏力黄疸要就医"},
+{c:"肝功能",n:"谷草转氨酶",a:"AST",r:"0–40 U/L",hi:"肝细胞或心肌受损，比 ALT 更提示「酒精肝」或心肌损伤",hd:"肝病科 / 心内科",lo:"一般无碍",ld:"",lv:2,t:"与 ALT 一起看：AST/ALT 比值＞2 常提示酒精性肝病"},
+{c:"肝功能",n:"谷氨酰转肽酶",a:"GGT",r:"＜50 U/L",hi:"肝胆管受阻或酒精/脂肪肝的敏感指标，喝酒多的人常升高",hd:"肝病科 / 消化内科",lo:"一般无碍",ld:"",lv:2,t:"先戒酒观察；持续升高要查胆道"},
+{c:"肝功能",n:"总胆红素",a:"TBIL",r:"3.4–17.1 μmol/L",hi:"升高＝黄疸，皮肤眼白发黄。原因：肝病、胆道梗阻、溶血",hd:"肝病科 / 消化内科",lo:"一般无碍",ld:"",lv:2,t:"伴眼黄、尿黄、乏力要尽快就医"},
+{c:"肝功能",n:"白蛋白",a:"ALB",r:"40–55 g/L",hi:"一般无碍",hd:"",lo:"肝脏合成不足 / 营养不良 / 肾病漏蛋白 → 水肿、乏力",ld:"肝病科 / 肾内科",lv:2,t:"长期偏低要查肝肾功能与营养状态"},
+{c:"肝功能",n:"碱性磷酸酶",a:"ALP",r:"45–125 U/L",hi:"胆道问题或骨骼问题（生长中的孩子、孕妇会生理性偏高）",hd:"消化内科 / 骨科",lo:"少见，一般无碍",ld:"",lv:3,t:"单项轻高多观察，持续高查胆道/骨"},
+
+/* ============ 肾功能 ============ */
+{c:"肾功能",n:"肌酐",a:"Cr",r:"男 57–97 / 女 41–73 μmol/L",hi:"肾脏滤过功能的「硬指标」，升高＝肾的排毒能力下降，要重视",hd:"肾内科",lo:"少见（肌肉量少、消瘦者可偏低，一般无碍）",ld:"",lv:1,t:"升高务必查肾功能全套（尤其 eGFR）＋尿常规，别拖"},
+{c:"肾功能",n:"尿素氮",a:"BUN",r:"3.1–8.0 mmol/L",hi:"肾功能下降 / 高蛋白饮食 / 脱水都会让它升高",hd:"肾内科",lo:"一般无碍",ld:"",lv:2,t:"与肌酐一起看；单独轻高常见于肉吃多了、水喝少了"},
+{c:"肾功能",n:"血尿酸",a:"UA",r:"男 208–428 / 女 155–357 μmol/L",hi:"结晶易沉积在关节（痛风）和肾脏（结石）。高嘌呤饮食、饮酒、肥胖是主因",hd:"风湿免疫科 / 肾内科",lo:"一般无碍",ld:"",lv:2,t:"多喝水、少吃海鲜内脏啤酒浓汤、减重；痛风发作需规范降酸"},
+{c:"肾功能",n:"估算肾小球滤过率",a:"eGFR",r:"＞90 ml/min/1.73㎡",hi:"一般无碍",hd:"",lo:"按数值分期：60–90 轻度下降；＜60 提示慢性肾病，要系统查",ld:"肾内科",lv:1,t:"这是肾功能「总评分」，比单项肌酐更准，低了一定要肾内科随访"},
+
+/* ============ 血常规 ============ */
+{c:"血常规",n:"白细胞",a:"WBC",r:"3.5–9.5 ×10⁹/L",hi:"升高＝身体在打仗：细菌感染、炎症、应激",hd:"感染科 / 内科",lo:"免疫力偏低，常见于病毒感染后、某些药物",ld:"血液科",lv:2,t:"伴发热、咽痛多提示感染；反复异常要查原因"},
+{c:"血常规",n:"红细胞",a:"RBC",r:"男 4.3–5.8 / 女 3.8–5.1 ×10¹²/L",hi:"少见（高原、脱水可偏高）",hd:"",lo:"偏低＝贫血方向，结合血红蛋白看",ld:"血液科",lv:2,t:"与血红蛋白一起看更有意义"},
+{c:"血常规",n:"血红蛋白",a:"Hb",r:"男 130–175 / 女 115–150 g/L",hi:"少见（长期缺氧、脱水）",hd:"",lo:"贫血。低于正常＝运氧能力下降，头晕乏力气短",ld:"血液科",lv:1,t:"女性月经量大、长期素食最常见；明确贫血类型再补（铁/叶酸/B12）"},
+{c:"血常规",n:"血小板",a:"PLT",r:"125–350 ×10⁹/L",hi:"偏高＝血栓风险上升（也见炎症、缺铁后）",hd:"血液科",lo:"偏低＝出血风险（牙龈出血、皮肤瘀斑），＜50 要警惕",ld:"血液科",lv:1,t:"明显异常务必血液科复查，别当小问题"},
+{c:"血常规",n:"中性粒细胞",a:"NEUT",r:"占白细胞 40%–75%",hi:"升高＝细菌感染为主",hd:"内科",lo:"偏低＝某些病毒感染后 / 药物 / 免疫问题",ld:"血液科",lv:3,t:"看相对占比，也要看绝对值"},
+{c:"血常规",n:"淋巴细胞",a:"LYM",r:"占白细胞 20%–50%",hi:"升高＝病毒感染为主",hd:"内科",lo:"偏低＝免疫受抑、应激",ld:"血液科",lv:3,t:"感冒后常见波动，一般会自己恢复"},
+
+/* ============ 尿常规 ============ */
+{c:"尿常规",n:"尿蛋白",a:"PRO",r:"阴性（－）",hi:"阳性＝肾脏可能在「漏蛋白」，或尿路感染、剧烈运动后一过性",hd:"肾内科",lo:"正常",ld:"",lv:1,t:"「＋」持续存在要查 24 小时尿蛋白定量＋肾功能"},
+{c:"尿常规",n:"尿潜血",a:"BLD",r:"阴性（－）",hi:"阳性＝泌尿系结石、感染、肾脏问题（女性经期会假阳性）",hd:"泌尿外科 / 肾内科",lo:"正常",ld:"",lv:2,t:"避开经期复查；持续阳性查泌尿系超声"},
+{c:"尿常规",n:"尿糖",a:"GLU",r:"阴性（－）",hi:"阳性＝血糖可能偏高（肾糖阈因人而异）",hd:"内分泌科",lo:"正常",ld:"",lv:2,t:"结合空腹血糖/糖化血红蛋白判断"},
+{c:"尿常规",n:"尿白细胞",a:"LEU",r:"阴性（－）",hi:"阳性＝尿路感染（尿频尿急尿痛）",hd:"泌尿外科 / 肾内科",lo:"正常",ld:"",lv:2,t:"多喝水，有症状需抗感染治疗"},
+
+/* ============ 甲状腺 ============ */
+{c:"甲状腺",n:"促甲状腺激素",a:"TSH",r:"0.27–4.2 mIU/L",hi:"升高＝甲状腺功能减退（甲减）：怕冷、乏力、变胖、便秘",hd:"内分泌科",lo:"降低＝甲状腺功能亢进（甲亢）：心慌、手抖、消瘦、易怒",ld:"内分泌科",lv:1,t:"TSH 是甲状腺的「总开关」，先看它再看 FT3/FT4"},
+{c:"甲状腺",n:"游离三碘甲状腺原氨酸",a:"FT3",r:"3.1–6.8 pmol/L",hi:"升高＝甲亢方向",hd:"内分泌科",lo:"降低＝甲减方向",ld:"内分泌科",lv:2,t:"与 TSH、FT4 联合解读，别单看"},
+{c:"甲状腺",n:"游离甲状腺素",a:"FT4",r:"12–22 pmol/L",hi:"升高＝甲亢方向",hd:"内分泌科",lo:"降低＝甲减方向",ld:"内分泌科",lv:2,t:"与 TSH、FT3 联合解读"},
+{c:"甲状腺",n:"甲状腺过氧化物酶抗体",a:"TPOAb",r:"＜34 IU/ml",hi:"升高＝桥本甲状腺炎（自身免疫，女性多见），是甲减最常见病因",hd:"内分泌科",lo:"正常",ld:"",lv:3,t:"单纯抗体高、甲功正常，多数只需定期复查"},
+
+/* ============ 肿瘤标志物 ============ */
+{c:"肿瘤标志物",n:"甲胎蛋白",a:"AFP",r:"＜7 ng/ml",hi:"升高＝肝癌线索，但也见于肝炎活动期、肝硬化、妊娠。单项升高≠癌",hd:"肝病科 / 肿瘤科",lo:"正常",ld:"",lv:1,t:"明显升高务必结合肝脏超声/MRI 排查，别自己吓自己也别拖"},
+{c:"肿瘤标志物",n:"癌胚抗原",a:"CEA",r:"＜5 ng/ml",hi:"升高＝消化道肿瘤线索；吸烟者、炎症可轻度升高",hd:"消化内科 / 肿瘤科",lo:"正常",ld:"",lv:1,t:"单项轻度升高先复查+影像，动态看趋势比单次数值重要"},
+{c:"肿瘤标志物",n:"糖类抗原19-9",a:"CA19-9",r:"＜37 U/ml",hi:"升高＝胰腺/胆道肿瘤线索，也见于胰腺炎、胆管炎",hd:"消化内科 / 肿瘤科",lo:"正常",ld:"",lv:1,t:"结合上腹影像（CT/MRCP）判断"},
+{c:"肿瘤标志物",n:"前列腺特异抗原",a:"PSA",r:"＜4 ng/ml",hi:"升高＝前列腺增生或前列腺癌线索（40+男性常规查）",hd:"泌尿外科",lo:"正常",ld:"",lv:1,t:"升高查游离/总 PSA 比值＋直肠指检，前列腺炎/增生也会高"},
+{c:"肿瘤标志物",n:"糖类抗原125",a:"CA125",r:"＜35 U/ml",hi:"升高＝卵巢/妇科肿瘤线索，也见于子宫内膜异位、盆腔炎、月经期",hd:"妇科 / 肿瘤科",lo:"正常",ld:"",lv:2,t:"避开经期复查；结合妇科超声"},
+
+/* ============ 其他 ============ */
+{c:"其他",n:"幽门螺杆菌",a:"HP",r:"阴性",hi:"阳性＝胃里有菌，与慢性胃炎、消化性溃疡、胃癌风险相关",hd:"消化内科",lo:"正常",ld:"",lv:2,t:"阳性+有症状（胃痛、反酸）或胃癌家族史，建议规范根除治疗（四联）"},
+{c:"其他",n:"同型半胱氨酸",a:"Hcy",r:"＜15 μmol/L",hi:"升高＝心脑血管疾病独立危险因素（中国人 H 型高血压常见）",hd:"心内科",lo:"正常",ld:"",lv:2,t:"补充叶酸、B12 可降低；高血压者建议常规查"},
+{c:"其他",n:"C反应蛋白",a:"CRP",r:"＜8 mg/L",hi:"升高＝体内有炎症或感染（非特异性，不代表具体病灶）",hd:"内科",lo:"正常",ld:"",lv:3,t:"感冒、牙周炎、运动后都会高，结合症状看"},
+{c:"其他",n:"乙肝表面抗原",a:"HBsAg",r:"阴性",hi:"阳性＝乙肝病毒感染/携带，需进一步查肝功、HBV-DNA",hd:"肝病科",lo:"正常",ld:"",lv:1,t:"阳性务必肝病科规范随访，别自行停药/乱吃药"},
+{c:"其他",n:"25-羟维生素D",a:"25-OH-VD",r:"＞30 ng/ml",hi:"一般无碍",hd:"",lo:"偏低＝缺维生素 D，与骨质疏松、免疫下降相关（办公室人群普遍偏低）",ld:"内分泌科 / 骨科",lv:3,t:"多晒太阳、遵医嘱补 D3"}
+];
+
+var CATS=["全部","血脂","血糖","肝功能","肾功能","血常规","尿常规","甲状腺","肿瘤标志物","其他"];
+var curCat="全部",curQ="";
+
+function lvBadge(lv){return lv===1?'<span class="lv lv1">要重视</span>':lv===2?'<span class="lv lv2">观察</span>':'<span class="lv lv3">一般没事</span>';}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+function renderTabs(){
+  var h='';
+  CATS.forEach(function(c){
+    h+='<span class="tab'+(c===curCat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</span>';
+  });
+  document.getElementById('tabs').innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
+    t.addEventListener('click',function(){curCat=t.getAttribute('data-c');renderTabs();renderList();});
+  });
+}
+
+function match(d){
+  if(curCat!=='全部' && d.c!==curCat) return false;
+  if(!curQ) return true;
+  var q=curQ.toLowerCase();
+  return (d.n+d.a+d.c).toLowerCase().indexOf(q)>=0;
+}
+
+function renderList(){
+  var arr=DATA.filter(match);
+  document.getElementById('count').textContent='共 '+arr.length+' 个指标（点卡片展开看详情）';
+  if(!arr.length){
+    document.getElementById('list').innerHTML='<div class="empty">没找到匹配的指标，换个词试试（如「转氨酶」「尿酸」「血脂」）</div>';
+    return;
+  }
+  var h='';
+  arr.forEach(function(d,i){
+    h+='<div class="card" data-i="'+i+'">'
+      +'<div class="hd"><div class="nm"><div class="zh">'+esc(d.n)+'</div><div class="ab">'+esc(d.a)+' · '+esc(d.c)+'</div></div>'
+      +lvBadge(d.lv)
+      +'<span class="arrow">▼</span></div>'
+      +'<div class="bd">'
+      +'<div class="row"><div class="k">参考范围</div><div class="v">'+esc(d.r)+' <span style="color:var(--sub);font-size:12px">（以你报告单为准）</span></div></div>'
+      +'<div class="row"><div class="k">偏高了</div><div class="v">'+esc(d.hi)+(d.hd?'<span class="chip dept">挂 '+esc(d.hd)+'</span>':'')+'</div></div>'
+      +'<div class="row"><div class="k">偏低了</div><div class="v">'+esc(d.lo)+(d.ld?'<span class="chip dept">挂 '+esc(d.ld)+'</span>':'')+'</div></div>'
+      +'<div class="tip"><b>怎么办：</b>'+esc(d.t)+'</div>'
+      +'</div></div>';
+  });
+  document.getElementById('list').innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll('.card'),function(cd){
+    cd.querySelector('.hd').addEventListener('click',function(){cd.classList.toggle('open');});
+  });
+}
+
+document.getElementById('q').addEventListener('input',function(e){curQ=e.target.value.trim();renderList();});
+
+renderTabs();
+renderList();
+</script>
+</body>
+</html>
